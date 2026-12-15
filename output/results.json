@@ -1,0 +1,253 @@
+{
+ "rows_in": 2002,
+ "outcomes": [
+  {
+   "key": "counted",
+   "label": "Completed order, counted as a sale",
+   "rows": 1800
+  },
+  {
+   "key": "cancelled",
+   "label": "Cancelled, not a sale",
+   "rows": 111
+  },
+  {
+   "key": "refunded",
+   "label": "Refunded, not a sale",
+   "rows": 88
+  },
+  {
+   "key": "test_order",
+   "label": "Test order, not a real sale",
+   "rows": 1
+  },
+  {
+   "key": "duplicate",
+   "label": "Repeat of an order ID already seen",
+   "rows": 1
+  },
+  {
+   "key": "blank_quantity",
+   "label": "Quantity missing, amount unknown",
+   "rows": 1
+  }
+ ],
+ "totals": {
+  "orders": 1800,
+  "units": 2585,
+  "gross": 43017.0,
+  "net": 42124.45
+ },
+ "blocks": [
+  {
+   "start": "7:00",
+   "orders": 63,
+   "units": 88,
+   "gross": 1482.0,
+   "net": 1468.5
+  },
+  {
+   "start": "7:10",
+   "orders": 110,
+   "units": 155,
+   "gross": 2336.0,
+   "net": 2308.9
+  },
+  {
+   "start": "7:20",
+   "orders": 95,
+   "units": 140,
+   "gross": 2394.0,
+   "net": 2341.65
+  },
+  {
+   "start": "7:30",
+   "orders": 118,
+   "units": 172,
+   "gross": 3168.0,
+   "net": 3113.05
+  },
+  {
+   "start": "7:40",
+   "orders": 105,
+   "units": 161,
+   "gross": 2721.0,
+   "net": 2687.6
+  },
+  {
+   "start": "7:50",
+   "orders": 103,
+   "units": 143,
+   "gross": 2392.0,
+   "net": 2364.1
+  },
+  {
+   "start": "8:00",
+   "orders": 105,
+   "units": 146,
+   "gross": 2361.0,
+   "net": 2306.35
+  },
+  {
+   "start": "8:10",
+   "orders": 107,
+   "units": 156,
+   "gross": 2720.0,
+   "net": 2681.25
+  },
+  {
+   "start": "8:20",
+   "orders": 116,
+   "units": 176,
+   "gross": 2769.0,
+   "net": 2747.7
+  },
+  {
+   "start": "8:30",
+   "orders": 151,
+   "units": 210,
+   "gross": 3405.0,
+   "net": 3213.55
+  },
+  {
+   "start": "8:40",
+   "orders": 137,
+   "units": 196,
+   "gross": 3291.0,
+   "net": 3086.1
+  },
+  {
+   "start": "8:50",
+   "orders": 87,
+   "units": 127,
+   "gross": 2045.0,
+   "net": 2010.8
+  },
+  {
+   "start": "9:00",
+   "orders": 76,
+   "units": 123,
+   "gross": 2076.0,
+   "net": 2060.2
+  },
+  {
+   "start": "9:10",
+   "orders": 83,
+   "units": 113,
+   "gross": 1822.0,
+   "net": 1804.45
+  },
+  {
+   "start": "9:20",
+   "orders": 77,
+   "units": 98,
+   "gross": 1507.0,
+   "net": 1486.6
+  },
+  {
+   "start": "9:30",
+   "orders": 91,
+   "units": 116,
+   "gross": 1919.0,
+   "net": 1896.45
+  },
+  {
+   "start": "9:40",
+   "orders": 79,
+   "units": 117,
+   "gross": 2146.0,
+   "net": 2124.0
+  },
+  {
+   "start": "9:50",
+   "orders": 97,
+   "units": 148,
+   "gross": 2463.0,
+   "net": 2423.2
+  }
+ ],
+ "products": [
+  {
+   "name": "Watercolor Pan Kit",
+   "orders": 312,
+   "units": 440,
+   "gross": 12320.0,
+   "net": 12142.2
+  },
+  {
+   "name": "Glitter Gel Pen Set (24 ct)",
+   "orders": 375,
+   "units": 533,
+   "gross": 6396.0,
+   "net": 6299.4
+  },
+  {
+   "name": "Mini Easel Bundle",
+   "orders": 127,
+   "units": 187,
+   "gross": 6358.0,
+   "net": 6286.6
+  },
+  {
+   "name": "Chunky Yarn 6 Pack",
+   "orders": 164,
+   "units": 234,
+   "gross": 5148.0,
+   "net": 5078.7
+  },
+  {
+   "name": "Paint Marker 12 Pack",
+   "orders": 189,
+   "units": 272,
+   "gross": 4352.0,
+   "net": 4007.2
+  },
+  {
+   "name": "Washi Tape Mega Pack",
+   "orders": 263,
+   "units": 387,
+   "gross": 3483.0,
+   "net": 3427.2
+  },
+  {
+   "name": "Embroidery Starter Kit",
+   "orders": 95,
+   "units": 136,
+   "gross": 2584.0,
+   "net": 2560.25
+  },
+  {
+   "name": "Sticker Sheet Grab Bag",
+   "orders": 275,
+   "units": 396,
+   "gross": 2376.0,
+   "net": 2322.9
+  }
+ ],
+ "checks": [
+  {
+   "name": "Every input row has exactly one outcome",
+   "ok": true
+  },
+  {
+   "name": "Block orders add up to counted orders",
+   "ok": true
+  },
+  {
+   "name": "Product orders add up to counted orders",
+   "ok": true
+  },
+  {
+   "name": "Block net sales add up to total net sales",
+   "ok": true
+  },
+  {
+   "name": "Product net sales add up to total net sales",
+   "ok": true
+  },
+  {
+   "name": "Block gross sales add up to total gross sales",
+   "ok": true
+  }
+ ]
+}

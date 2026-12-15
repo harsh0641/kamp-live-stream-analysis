@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Live stream sales report, Nov 14, 2026</title>
+<meta name="claude:search" content="A research-style report on one three-hour live shopping stream. It shows sales in 10-minute blocks as a line chart with a revenue and orders switch, a ranked table of the top products, and a methods section that accounts for every row of the orders file. Also known as a live commerce sales analysis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fcfcfd;--ink:#1a1d23;--mute:#5d6470;--line:#e3e6eb;--acc:#2f5bea;--soft:#f3f5f9;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161b;--ink:#eceef2;--mute:#9aa1ae;--line:#2a2e37;--acc:#7b9bff;--soft:#1c1f26;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14161b;--ink:#eceef2;--mute:#9aa1ae;--line:#2a2e37;--acc:#7b9bff;--soft:#1c1f26;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.65 "Source Serif 4",Georgia,"Times New Roman",serif;font-variant-numeric:tabular-nums}
+main{max-width:720px;margin:0 auto;padding:56px 22px 88px}
+h1{font-size:clamp(1.9rem,5vw,2.6rem);line-height:1.15;font-weight:700;letter-spacing:-.015em;margin:0 0 8px}
+h2{font-size:1.3rem;font-weight:600;margin:48px 0 10px}
+p{margin:0 0 14px;max-width:66ch}
+.meta,.cap,small{color:var(--mute);font-size:.9rem}
+.cap{margin:6px 0 0;max-width:66ch}
+.find{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin:26px 0 0}
+.find p{margin:6px 0}
+.ctl{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0 4px}
+.tg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.tg button{font:inherit;font-size:.88rem;border:0;background:none;color:var(--mute);padding:5px 12px;cursor:pointer}
+.tg button+button{border-left:1px solid var(--line)}
+.tg button[aria-pressed=true]{background:var(--soft);color:var(--ink);font-weight:600}
+button:focus-visible,g:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#read{min-height:1.7em;margin:6px 0;font-size:.95rem}
+svg{width:100%;height:auto;display:block;overflow:visible}
+svg text{fill:var(--mute);font:11px "Source Serif 4",Georgia,serif}
+.grid{stroke:var(--line)}
+.ln{fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round}
+.dot{fill:var(--bg);stroke:var(--acc);stroke-width:2}
+.dot.on{fill:var(--acc)}
+.ann{fill:var(--ink)!important;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:.95rem;margin-top:8px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mute);font-size:.85rem;border-bottom:1px solid var(--ink)}
+tr.top td:first-child{font-weight:600}
+.wrap{overflow-x:auto}
+details{margin-top:14px}
+summary{cursor:pointer;color:var(--acc)}
+ul{margin:6px 0 14px;padding-left:20px;max-width:66ch}
+li{margin:5px 0}
+.ok{color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<h1>When the stream sold, and what sold</h1>
+<p class="meta">Live stream of Nov 14, 2026, 7:00 to 10:00 PM Eastern. Source: one orders file with <span id="rows"></span> rows.</p>
+
+<div class="find" id="find"></div>
+
+<h2>Sales in 10-minute blocks</h2>
+<p>Each point is the money from orders placed in one 10-minute window. The choices below change what the chart shows; the totals don’t change.</p>
+<div class="ctl">
+<div class="tg" role="group" aria-label="Measure"><button id="bS" aria-pressed="true">Sales</button><button id="bO" aria-pressed="false">Orders</button></div>
+<div class="tg" role="group" aria-label="Discount basis"><button id="dN" aria-pressed="true">After discount</button><button id="dG" aria-pressed="false">Before discount</button></div>
+</div>
+<div id="read" aria-live="polite"></div>
+<svg id="chart" viewBox="0 0 680 260" role="img" aria-label="Line chart of sales in each 10-minute block"></svg>
+<p class="cap" id="figcap"></p>
+<details><summary>Show the numbers behind the chart</summary><div class="wrap"><table id="blk"></table></div></details>
+
+<h2>Top products</h2>
+<p>Ranked by sales after discount. Units are items sold, so a cheap item can sell many units and still earn less.</p>
+<div class="wrap"><table id="prod"></table></div>
+<p class="cap" id="prodcap"></p>
+
+<h2>How the numbers were made</h2>
+<p>The file was cleaned before anything was added up. Every row ended in exactly one of these outcomes, and only completed orders count as sales.</p>
+<div class="wrap"><table id="out"></table></div>
+<p>Rules used:</p>
+<ul>
+<li>Sales = quantity × unit price, minus the discount. “Before discount” leaves the discount out.</li>
+<li>The discount column is read as dollars taken off an order (0.60 on a $6.00 item is 10%). This was inferred from the values, not stated in the file.</li>
+<li>Two typing mistakes were repaired: a price written as “$6.00” and a status written as “ Completed ”.</li>
+<li>One order time was written as “11/14/2026 08:47 PM” with no time zone. It was read as New York time, matching the rest of the file.</li>
+<li>Blocks start at 7:00 PM and run for 10 minutes each.</li>
+</ul>
+<p>Checks run automatically, and the report would not build if one failed:</p>
+<ul id="chk"></ul>
+</main>
+<script>
+const D={"rows_in": 2002, "outcomes": [{"key": "counted", "label": "Completed order, counted as a sale", "rows": 1800}, {"key": "cancelled", "label": "Cancelled, not a sale", "rows": 111}, {"key": "refunded", "label": "Refunded, not a sale", "rows": 88}, {"key": "test_order", "label": "Test order, not a real sale", "rows": 1}, {"key": "duplicate", "label": "Repeat of an order ID already seen", "rows": 1}, {"key": "blank_quantity", "label": "Quantity missing, amount unknown", "rows": 1}], "totals": {"orders": 1800, "units": 2585, "gross": 43017.0, "net": 42124.45}, "blocks": [{"start": "7:00", "orders": 63, "units": 88, "gross": 1482.0, "net": 1468.5}, {"start": "7:10", "orders": 110, "units": 155, "gross": 2336.0, "net": 2308.9}, {"start": "7:20", "orders": 95, "units": 140, "gross": 2394.0, "net": 2341.65}, {"start": "7:30", "orders": 118, "units": 172, "gross": 3168.0, "net": 3113.05}, {"start": "7:40", "orders": 105, "units": 161, "gross": 2721.0, "net": 2687.6}, {"start": "7:50", "orders": 103, "units": 143, "gross": 2392.0, "net": 2364.1}, {"start": "8:00", "orders": 105, "units": 146, "gross": 2361.0, "net": 2306.35}, {"start": "8:10", "orders": 107, "units": 156, "gross": 2720.0, "net": 2681.25}, {"start": "8:20", "orders": 116, "units": 176, "gross": 2769.0, "net": 2747.7}, {"start": "8:30", "orders": 151, "units": 210, "gross": 3405.0, "net": 3213.55}, {"start": "8:40", "orders": 137, "units": 196, "gross": 3291.0, "net": 3086.1}, {"start": "8:50", "orders": 87, "units": 127, "gross": 2045.0, "net": 2010.8}, {"start": "9:00", "orders": 76, "units": 123, "gross": 2076.0, "net": 2060.2}, {"start": "9:10", "orders": 83, "units": 113, "gross": 1822.0, "net": 1804.45}, {"start": "9:20", "orders": 77, "units": 98, "gross": 1507.0, "net": 1486.6}, {"start": "9:30", "orders": 91, "units": 116, "gross": 1919.0, "net": 1896.45}, {"start": "9:40", "orders": 79, "units": 117, "gross": 2146.0, "net": 2124.0}, {"start": "9:50", "orders": 97, "units": 148, "gross": 2463.0, "net": 2423.2}], "products": [{"name": "Watercolor Pan Kit", "orders": 312, "units": 440, "gross": 12320.0, "net": 12142.2}, {"name": "Glitter Gel Pen Set (24 ct)", "orders": 375, "units": 533, "gross": 6396.0, "net": 6299.4}, {"name": "Mini Easel Bundle", "orders": 127, "units": 187, "gross": 6358.0, "net": 6286.6}, {"name": "Chunky Yarn 6 Pack", "orders": 164, "units": 234, "gross": 5148.0, "net": 5078.7}, {"name": "Paint Marker 12 Pack", "orders": 189, "units": 272, "gross": 4352.0, "net": 4007.2}, {"name": "Washi Tape Mega Pack", "orders": 263, "units": 387, "gross": 3483.0, "net": 3427.2}, {"name": "Embroidery Starter Kit", "orders": 95, "units": 136, "gross": 2584.0, "net": 2560.25}, {"name": "Sticker Sheet Grab Bag", "orders": 275, "units": 396, "gross": 2376.0, "net": 2322.9}], "checks": [{"name": "Every input row has exactly one outcome", "ok": true}, {"name": "Block orders add up to counted orders", "ok": true}, {"name": "Product orders add up to counted orders", "ok": true}, {"name": "Block net sales add up to total net sales", "ok": true}, {"name": "Product net sales add up to total net sales", "ok": true}, {"name": "Block gross sales add up to total gross sales", "ok": true}]},$=s=>document.querySelector(s),n0=x=>Math.round(x).toLocaleString("en-US"),m=x=>"$"+n0(x),
+m2=x=>"$"+x.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+let meas="net",sel=null;
+const nx=l=>{let[h,k]=l.split(":").map(Number);k+=10;if(k==60){k=0;h++}return h+":"+String(k).padStart(2,"0")};
+const rng=b=>`${b.start} to ${nx(b.start)} PM`;
+$("#rows").textContent=n0(D.rows_in);
+const B=D.blocks,P=D.products,T=D.totals;
+const pk=B.reduce((a,b)=>b.net>a.net?b:a),pi=B.indexOf(pk);
+const after=B.slice(pi+1),lo=after.reduce((a,b)=>b.net<a.net?b:a);
+const top3=P.slice(0,3),g3=[...P].sort((a,b)=>b.gross-a.gross).slice(0,3).map(p=>p.name);
+const same=top3.every((p,i)=>p.name===g3[i]);
+$("#find").innerHTML=`<p><b>Sales:</b> ${m2(T.net)} after discounts from ${n0(T.orders)} completed orders.</p>
+<p><b>Best 10 minutes:</b> ${rng(pk)}, with ${m2(pk.net)} from ${pk.orders} orders.</p>
+<p><b>Top 3 products:</b> ${top3.map(p=>p.name).join(", ")}.${same?" The same three lead with or without discounts.":" The order changes if discounts are ignored."}</p>
+<p><b>Weakest block after the peak:</b> ${rng(lo)}, with ${m2(lo.net)}. This is an observation. The data can’t say why sales dipped, so it is worth testing a change there on a later stream.</p>`;
+function show(b){const v=meas=="orders"?`${b.orders} orders`:m2(b[meas]);$("#read").innerHTML=`<b>${rng(b)}:</b> ${v}`}
+function draw(){
+const W=680,H=260,L=48,Bt=30,Tp=14,max=Math.max(...B.map(b=>b[meas])),step=meas=="orders"?50:1000,top=Math.ceil(max/step)*step,
+X=i=>L+(W-L-10)*i/(B.length-1),Y=v=>Tp+(H-Bt-Tp)*(1-v/top);let s="";
+for(let g=0;g<=top;g+=step)s+=`<line class="grid" x1="${L}" x2="${W-10}" y1="${Y(g)}" y2="${Y(g)}"/><text x="${L-8}" y="${Y(g)+4}" text-anchor="end">${meas=="orders"?g:(g?"$"+g/1000+"k":"$0")}</text>`;
+s+=`<polyline class="ln" points="${B.map((b,i)=>X(i)+","+Y(b[meas])).join(" ")}"/>`;
+B.forEach((b,i)=>{if(i%3==0)s+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${b.start}</text>`;
+s+=`<g tabindex="0" data-i="${i}" role="img" aria-label="${rng(b)}: ${m2(b.net)}, ${b.orders} orders"><circle class="dot ${sel===i?"on":""}" cx="${X(i)}" cy="${Y(b[meas])}" r="4.5"/><circle cx="${X(i)}" cy="${Y(b[meas])}" r="14" fill="transparent"/></g>`});
+const mp=B.reduce((a,b)=>b[meas]>a[meas]?b:a),ml=B.slice(B.indexOf(mp)+1).reduce((a,b)=>b[meas]<a[meas]?b:a);
+[[mp,"peak"],[ml,"low"]].forEach(([b,t])=>{const i=B.indexOf(b);s+=`<text class="ann" x="${X(i)}" y="${Y(b[meas])+(t=="peak"?-12:22)}" text-anchor="middle">${t} ${b.start}</text>`});
+$("#chart").innerHTML=s;
+$("#chart").querySelectorAll("g").forEach(g=>{const i=+g.dataset.i,f=()=>{sel=i;show(B[i]);$("#chart").querySelectorAll(".dot").forEach((d,k)=>d.classList.toggle("on",k==i))};["mouseenter","focus","click"].forEach(e=>g.addEventListener(e,f))});
+show(sel===null?mp:B[sel]);
+$("#figcap").textContent=`Figure 1. ${meas=="orders"?"Completed orders":"Sales "+(meas=="net"?"after":"before")+" discount"} in each 10-minute block. Labels mark the highest point and the lowest point after it.`}
+function set(k,a,b){meas=k;a.forEach(id=>$(id).setAttribute("aria-pressed",true));b.forEach(id=>$(id).setAttribute("aria-pressed",false));draw()}
+let basis="net";
+const upd=()=>{meas=$("#bO").getAttribute("aria-pressed")=="true"?"orders":basis;draw()};
+$("#bS").onclick=()=>{$("#bS").setAttribute("aria-pressed",true);$("#bO").setAttribute("aria-pressed",false);upd()};
+$("#bO").onclick=()=>{$("#bO").setAttribute("aria-pressed",true);$("#bS").setAttribute("aria-pressed",false);upd()};
+$("#dN").onclick=()=>{basis="net";$("#dN").setAttribute("aria-pressed",true);$("#dG").setAttribute("aria-pressed",false);upd()};
+$("#dG").onclick=()=>{basis="gross";$("#dG").setAttribute("aria-pressed",true);$("#dN").setAttribute("aria-pressed",false);upd()};
+draw();
+$("#blk").innerHTML="<tr><th>Block (PM)</th><th>Orders</th><th>Units</th><th>Sales before discount</th><th>Sales after discount</th></tr>"+B.map(b=>`<tr><td>${rng(b)}</td><td>${b.orders}</td><td>${b.units}</td><td>${m2(b.gross)}</td><td>${m2(b.net)}</td></tr>`).join("")+`<tr><td><b>Total</b></td><td><b>${n0(T.orders)}</b></td><td><b>${n0(T.units)}</b></td><td><b>${m2(T.gross)}</b></td><td><b>${m2(T.net)}</b></td></tr>`;
+$("#prod").innerHTML="<tr><th>Product</th><th>Units</th><th>Sales after discount</th><th>Share</th></tr>"+P.map((p,i)=>`<tr class="${i<3?"top":""}"><td>${i+1}. ${p.name}</td><td>${n0(p.units)}</td><td>${m2(p.net)}</td><td>${(p.net/T.net*100).toFixed(1)}%</td></tr>`).join("");
+const gap=P[1].net-P[2].net;
+$("#prodcap").textContent=`The gap between second and third place is ${m2(gap)}, which is ${(gap/T.net*100).toFixed(2)}% of total sales, so their order is close.`;
+$("#out").innerHTML="<tr><th>Outcome</th><th>Rows</th></tr>"+D.outcomes.map(o=>`<tr><td>${o.label}</td><td>${n0(o.rows)}</td></tr>`).join("")+`<tr><td><b>All rows</b></td><td><b>${n0(D.rows_in)}</b></td></tr>`;
+$("#chk").innerHTML=D.checks.map(c=>`<li><span class="ok">${c.ok?"Passed":"Failed"}:</span> ${c.name}</li>`).join("");
+</script>
+</body>
+</html>
